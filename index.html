@@ -187,7 +187,33 @@ nav.links a.active{ color:var(--green-bright); border-color:var(--green-dim); ba
 .stage-hero .kicker{ font-family:'IBM Plex Mono'; color:var(--copper); font-size:.75rem; letter-spacing:.14em; text-transform:uppercase;}
 .stage-hero h2{ font-size:clamp(1.8rem,4.5vw,2.7rem); margin:12px 0 14px;}
 .stage-hero p{ color:var(--text-mid); font-size:1rem; line-height:1.7;}
-
+<style>
+/* ============ WHAT / WHY / HOW / WHERE ============ */
+.whwh-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+  padding:10px 32px 8px; max-width:1180px; margin:0 auto;
+}
+@media(max-width:980px){ .whwh-grid{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:560px){ .whwh-grid{grid-template-columns:1fr;} }
+.whwh-card{
+  border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px;
+  background:rgba(9,26,18,.4); transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
+}
+.whwh-card:hover{
+  transform:translateY(-5px); border-color:var(--green-dim);
+  box-shadow:0 14px 28px rgba(0,0,0,.4), 0 0 20px rgba(74,222,128,.10);
+}
+.whwh-card .whwh-tag{
+  display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:.68rem;
+  color:var(--green); letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px;
+}
+.whwh-card .whwh-tag .n{
+  width:20px; height:20px; border:1px solid var(--green-dim); border-radius:5px;
+  display:flex; align-items:center; justify-content:center; font-size:.65rem; color:var(--green-bright);
+}
+.whwh-card h4{ font-size:1rem; margin-bottom:8px; }
+.whwh-card p{ font-size:.84rem; color:var(--text-mid); line-height:1.6; }
+</style>
 .content-grid{
   display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:38px 32px; max-width:1180px; margin:0 auto;
 }
@@ -333,7 +359,19 @@ STAGES.forEach(s=>{
   CONTENT.challenges[s.id] = placeholderCards('Challenge', 3);
   CONTENT.prepseries[s.id] = placeholderCards('Question', 3);
 });
-
+<script>
+/* ============ CONCEPTS: WHAT / WHY / HOW / WHERE ============
+   Edit the text below per stage. Leave as-is to keep placeholders. */
+const CONCEPT_BREAKDOWN = {};
+STAGES.forEach(s=>{
+  CONCEPT_BREAKDOWN[s.id] = {
+    what:  `Add a short definition of what ${s.name} is.`,
+    why:   `Add why ${s.name} matters in the backend flow.`,
+    how:   `Add a summary of how ${s.name} works, step by step.`,
+    where: `Add where ${s.name} fits — what comes before and after it.`
+  };
+});
+</script>
 const SECTION_META = {
   concepts:   {label:'Concepts',    path:'concepts',   article:'Article',  tagline:'Core theory for every physical design stage.', icon:'◆'},
   challenges: {label:'Challenges',  path:'challenges', article:'Challenge',tagline:'Hands-on problems that test what you know.', icon:'▲'},
@@ -520,7 +558,29 @@ function renderStageDetail(sectionKey, stageId){
       <h2>${stage.name}</h2>
       <p>${stage.desc}</p>
     </div>
-
+    ${sectionKey === 'concepts' ? `
+    <div class="whwh-grid">
+      <div class="whwh-card">
+        <div class="whwh-tag"><span class="n">1</span> What</div>
+        <h4>What is it</h4>
+        <p>${CONCEPT_BREAKDOWN[stageId].what}</p>
+      </div>
+      <div class="whwh-card">
+        <div class="whwh-tag"><span class="n">2</span> Why</div>
+        <h4>Why it matters</h4>
+        <p>${CONCEPT_BREAKDOWN[stageId].why}</p>
+      </div>
+      <div class="whwh-card">
+        <div class="whwh-tag"><span class="n">3</span> How</div>
+        <h4>How it works</h4>
+        <p>${CONCEPT_BREAKDOWN[stageId].how}</p>
+      </div>
+      <div class="whwh-card">
+        <div class="whwh-tag"><span class="n">4</span> Where</div>
+        <h4>Where it fits</h4>
+        <p>${CONCEPT_BREAKDOWN[stageId].where}</p>
+      </div>
+    </div>` : ''}
     <div class="content-grid">
       ${items.map(it=>`
         <div class="content-card">
