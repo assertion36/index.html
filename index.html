@@ -3,699 +3,1016 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PD Simplified — Physical Design Learning Platform</title>
+<title>TapeOut Academy — ASIC Physical Design Learning Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* ============ TOKENS ============ */
 :root{
-  --bg-0:#050b08;
-  --bg-1:#081712;
-  --bg-2:#0d251b;
-  --bg-3:#123322;
-  --line: rgba(120,220,160,0.10);
-  --green-dim:#1f6b41;
-  --green:#4ade80;
-  --green-bright:#8bffb0;
-  --copper:#cf9569;
-  --copper-dim:#7a5a3f;
-  --text-hi:#eafbf1;
-  --text-mid:#9fc9ae;
-  --text-low:#5f8873;
-  --danger:#ff8a65;
+  --void:#071210;
+  --panel:#0D1D19;
+  --panel2:#122922;
+  --panel3:#16332A;
+  --line:#1F3D34;
+  --line-soft:#16281f;
+  --green:#3FCF8E;
+  --green-dim:#1F6E4C;
+  --green-glow:rgba(63,207,142,.35);
+  --copper:#E0A25E;
+  --blue:#5EC8E0;
+  --text:#EAF3EE;
+  --text-dim:#8FA69D;
+  --text-faint:#5C7269;
+  --danger:#E0715E;
   --radius:14px;
-  --ease:cubic-bezier(.22,.9,.3,1);
+  --display:'Space Grotesk',sans-serif;
+  --body:'IBM Plex Sans',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
 }
-*{box-sizing:border-box; margin:0; padding:0;}
+*{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
-  background:
-    radial-gradient(900px 600px at var(--mx,50%) var(--my,20%), rgba(74,222,128,0.07), transparent 60%),
-    linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-0) 100%);
-  color:var(--text-hi);
-  font-family:'IBM Plex Sans', sans-serif;
+  margin:0;
+  font-family:var(--body);
+  color:var(--text);
   min-height:100vh;
+  cursor:none;
   overflow-x:hidden;
-  position:relative;
+  background:
+    radial-gradient(ellipse 900px 600px at 15% -8%, rgba(63,207,142,.22), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 105% 5%, rgba(94,200,224,.10), transparent 55%),
+    radial-gradient(ellipse 800px 800px at 50% 120%, rgba(63,207,142,.10), transparent 60%),
+    linear-gradient(180deg,#061009 0%,#081712 35%,#0A1B16 100%);
+  background-attachment:fixed;
 }
-body::before{
-  content:"";
-  position:fixed; inset:0;
+@media (pointer:coarse){ body{cursor:auto;} #cursor-dot,#cursor-ring{display:none;} }
+
+.bg-grid{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
   background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    linear-gradient(rgba(63,207,142,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(63,207,142,.05) 1px, transparent 1px);
   background-size:42px 42px;
-  mask-image: radial-gradient(ellipse 80% 80% at 50% 20%, black 40%, transparent 90%);
-  pointer-events:none;
-  z-index:0;
+  mask-image:radial-gradient(ellipse 100% 70% at 50% 0%, black 40%, transparent 90%);
 }
-h1,h2,h3,h4{font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; font-weight:600;}
-.mono{font-family:'IBM Plex Mono', monospace;}
+
+#cursor-dot,#cursor-ring{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  border-radius:50%; transform:translate(-50%,-50%);
+  transition:width .18s ease,height .18s ease,background .18s ease,border-color .18s ease,opacity .18s ease;
+}
+#cursor-dot{ width:6px;height:6px;background:var(--green); box-shadow:0 0 8px var(--green-glow); }
+#cursor-ring{ width:34px;height:34px;border:1px solid rgba(63,207,142,.55); }
+#cursor-ring.hover{ width:56px;height:56px; border-color:var(--copper); background:rgba(224,162,94,.08); }
+#cursor-ring.text-hover{ width:8px;height:26px; border-radius:3px; border-color:var(--green); }
+
 a{color:inherit; text-decoration:none;}
-::selection{background:var(--green-dim); color:var(--text-hi);}
+button{font-family:var(--body); cursor:none;}
 
-/* ============ CUSTOM CURSOR ============ */
-@media (pointer: fine){
-  body{cursor:none;}
-  .cursor-ring, .cursor-dot{
-    position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
-    border-radius:50%; transform:translate(-50%,-50%);
-    transition: width .18s var(--ease), height .18s var(--ease), border-color .18s, background .18s, opacity .18s;
-  }
-  .cursor-ring{
-    width:30px; height:30px; border:1.5px solid var(--green);
-    box-shadow:0 0 12px rgba(74,222,128,.35), inset 0 0 8px rgba(74,222,128,.15);
-  }
-  .cursor-dot{ width:4px; height:4px; background:var(--green-bright); box-shadow:0 0 6px var(--green-bright);}
-  .cursor-ring.hover{ width:56px; height:56px; border-color:var(--copper); box-shadow:0 0 20px rgba(207,149,105,.4);}
-  .cursor-ring::before{
-    content:""; position:absolute; left:50%; top:-6px; width:1px; height:5px; background:var(--green); transform:translateX(-50%);
-  }
-}
-@media (pointer: coarse){ .cursor-ring, .cursor-dot{display:none;} }
+::selection{ background:var(--green-dim); color:#fff; }
 
-/* ============ NAV ============ */
-header.topnav{
+/* ---------- topbar ---------- */
+.topbar{
   position:sticky; top:0; z-index:500;
   display:flex; align-items:center; justify-content:space-between;
-  padding:16px 32px;
-  backdrop-filter: blur(14px) saturate(140%);
-  background:rgba(5,11,8,0.55);
-  border-bottom:1px solid var(--line);
+  padding:16px 36px;
+  background:rgba(7,18,16,.72);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-soft);
 }
-.brand{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:700; font-size:1.05rem; letter-spacing:.02em;}
-.brand .chip{
-  width:22px; height:22px; border:1.5px solid var(--green); border-radius:4px; position:relative;
-  box-shadow:0 0 10px rgba(74,222,128,.5);
+.logo{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:.02em; }
+.logo .chip{ width:20px;height:20px; border:1.5px solid var(--green); border-radius:4px; position:relative; flex-shrink:0; }
+.logo .chip::before,.logo .chip::after{ content:''; position:absolute; background:var(--green); }
+.logo .chip::before{ width:6px;height:1.5px; top:4px; left:-5px; box-shadow:0 6px 0 var(--green),0 12px 0 var(--green); }
+.logo .chip::after{ width:6px;height:1.5px; top:4px; right:-5px; box-shadow:0 6px 0 var(--green),0 12px 0 var(--green); }
+.logo span.accent{ color:var(--green); }
+.topnav{ display:flex; gap:6px; align-items:center; }
+.topnav a{
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.03em; text-transform:uppercase;
+  padding:9px 14px; border-radius:8px; color:var(--text-dim); position:relative;
+  transition:color .2s, background .2s;
 }
-.brand .chip::after{content:"";position:absolute; inset:5px; background:var(--green); border-radius:1px; opacity:.8;}
-.brand span.sub{color:var(--text-low); font-weight:400; font-size:.72rem; font-family:'IBM Plex Mono'; margin-left:4px;}
-nav.links{ display:flex; gap:4px; flex-wrap:wrap;}
-nav.links a{
-  padding:9px 16px; border-radius:999px; font-size:.86rem; color:var(--text-mid);
-  border:1px solid transparent; transition:all .25s var(--ease); position:relative; font-family:'IBM Plex Mono';
-}
-nav.links a:hover{ color:var(--text-hi); border-color:var(--line); background:rgba(74,222,128,.06);}
-nav.links a.active{ color:var(--green-bright); border-color:var(--green-dim); background:rgba(74,222,128,.08); box-shadow:0 0 14px rgba(74,222,128,.12);}
+.topnav a:hover, .topnav a.active{ color:var(--text); background:rgba(63,207,142,.08); }
+.topnav a.active::after{ content:''; position:absolute; left:14px; right:14px; bottom:3px; height:1.5px; background:var(--green); }
+.topbar-right{ display:flex; align-items:center; gap:14px; }
 
-/* ============ LAYOUT / VIEW TRANSITIONS ============ */
-#app{ position:relative; z-index:1; min-height:70vh;}
-.view{ animation: viewIn .55s var(--ease); }
-@keyframes viewIn{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
-.wrap{ max-width:1180px; margin:0 auto; padding:0 32px;}
+/* ---------- layout / transitions ---------- */
+main{ position:relative; z-index:1; min-height:80vh; }
+.view{ opacity:0; transform:translateY(14px); animation:viewIn .55s cubic-bezier(.16,.8,.3,1) forwards; }
+@keyframes viewIn{ to{ opacity:1; transform:translateY(0);} }
+.stagger > *{ opacity:0; transform:translateY(16px); animation:itemIn .5s ease forwards; }
+@keyframes itemIn{ to{opacity:1; transform:translateY(0);} }
 
-/* ============ HERO / HOME ============ */
-.hero{ padding:64px 32px 20px; text-align:center; position:relative;}
-.eyebrow{
-  display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:.75rem;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--green); border:1px solid var(--green-dim);
-  padding:6px 14px; border-radius:999px; margin-bottom:22px; background:rgba(74,222,128,.05);
-}
-.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green); box-shadow:0 0 8px var(--green); animation:blink 1.6s infinite;}
-@keyframes blink{ 50%{opacity:.25;} }
-.hero h1{ font-size:clamp(2rem, 5vw, 3.4rem); line-height:1.08; max-width:820px; margin:0 auto 16px;}
-.hero h1 em{ font-style:normal; color:var(--green-bright); background:linear-gradient(90deg,#8bffb0,#4ade80); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-.hero p.lead{ color:var(--text-mid); max-width:560px; margin:0 auto 40px; font-size:1.02rem; line-height:1.6;}
+.container{ max-width:1180px; margin:0 auto; padding:0 36px; }
+.eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--green); display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.eyebrow::before{ content:''; width:22px; height:1px; background:var(--green); display:inline-block; }
+h1,h2,h3{ font-family:var(--display); font-weight:600; margin:0; letter-spacing:-.01em; }
+p{ line-height:1.7; color:var(--text-dim); }
 
-/* flow diagram */
-.flow-stage{
-  max-width:1000px; margin:0 auto 10px; border:1px solid var(--line); border-radius:20px;
-  background:linear-gradient(180deg, rgba(18,51,34,.35), rgba(5,11,8,.2));
-  padding:10px; position:relative; overflow:hidden;
+/* ---------- hero ---------- */
+.hero{ padding:72px 0 40px; }
+.hero-grid{ display:grid; grid-template-columns:1.05fr 1fr; gap:40px; align-items:center; }
+.hero h1{ font-size:52px; line-height:1.06; margin-bottom:20px; }
+.hero h1 .hl{ color:var(--green); }
+.hero p.lead{ font-size:16.5px; max-width:480px; margin-bottom:28px; }
+.btn{
+  font-family:var(--mono); font-size:13px; letter-spacing:.03em; text-transform:uppercase;
+  padding:13px 24px; border-radius:9px; border:1px solid var(--green-dim); background:rgba(63,207,142,.08); color:var(--text);
+  display:inline-flex; align-items:center; gap:8px; transition:all .25s;
 }
-.flow-stage svg{ width:100%; height:auto; display:block;}
-.flow-node-label{ font-family:'IBM Plex Mono'; font-size:10.5px; fill:var(--text-mid); }
-.flow-node-num{ font-family:'IBM Plex Mono'; font-size:9px; fill:var(--text-low); }
-.flow-trace{ fill:none; stroke:var(--green-dim); stroke-width:1.4; opacity:.55; }
-.flow-node-circle{ fill:#0d251b; stroke:var(--green-dim); stroke-width:1.4; transition:filter .15s, stroke .15s; }
-.flow-node-glow{ opacity:0; transition:opacity .18s;}
-.flow-hint{ text-align:center; font-family:'IBM Plex Mono'; font-size:.72rem; color:var(--text-low); margin:14px 0 46px; letter-spacing:.06em;}
+.btn:hover{ background:var(--green); color:#04140D; border-color:var(--green); transform:translateY(-2px); box-shadow:0 10px 24px -8px var(--green-glow); }
+.btn.ghost{ background:transparent; border-color:var(--line); color:var(--text-dim); }
+.btn.ghost:hover{ border-color:var(--copper); color:var(--copper); background:rgba(224,162,94,.06); }
+.btn-row{ display:flex; gap:12px; flex-wrap:wrap; }
 
-.home-nav-grid{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding:0 32px 90px; max-width:1180px; margin:0 auto;
-}
-@media(max-width:900px){ .home-nav-grid{grid-template-columns:repeat(2,1fr);} }
-@media(max-width:520px){ .home-nav-grid{grid-template-columns:1fr;} }
-.nav-card{
-  border:1px solid var(--line); border-radius:var(--radius); padding:26px 22px; background:rgba(13,37,27,.35);
-  transition:transform .3s var(--ease), border-color .3s, box-shadow .3s, background .3s; position:relative; overflow:hidden; display:block;
-}
-.nav-card::before{
-  content:""; position:absolute; inset:0; background:linear-gradient(135deg, rgba(74,222,128,.10), transparent 60%);
-  opacity:0; transition:opacity .3s;
-}
-.nav-card:hover{ transform:translateY(-6px); border-color:var(--green-dim); box-shadow:0 14px 34px rgba(0,0,0,.4), 0 0 24px rgba(74,222,128,.10);}
-.nav-card:hover::before{opacity:1;}
-.nav-card .tag{font-family:'IBM Plex Mono'; font-size:.68rem; color:var(--text-low); letter-spacing:.1em; text-transform:uppercase;}
-.nav-card h3{font-size:1.18rem; margin:10px 0 8px;}
-.nav-card p{font-size:.86rem; color:var(--text-mid); line-height:1.5;}
-.nav-card .go{ margin-top:16px; font-family:'IBM Plex Mono'; font-size:.78rem; color:var(--green); display:flex; align-items:center; gap:6px;}
-.nav-card .go svg{ transition:transform .25s var(--ease);}
-.nav-card:hover .go svg{ transform:translateX(4px);}
+.flow-stage{ font-size:12px; }
+#flowSvg{ width:100%; height:auto; display:block; }
+.flow-wrap{ position:relative; }
+.flow-node rect{ fill:var(--panel2); stroke:var(--line); stroke-width:1; transition:stroke .3s, fill .3s; }
+.flow-node text{ font-family:var(--mono); fill:var(--text-dim); font-size:10.5px; transition:fill .3s; }
+.flow-node .num{ fill:var(--text-faint); font-size:9px; }
+.flow-node:hover rect{ stroke:var(--green); fill:var(--panel3); }
+.flow-node:hover text{ fill:var(--text); }
+.flow-edge{ stroke:var(--line); stroke-width:1; fill:none; stroke-dasharray:4 4; }
+.flow-edge.live{ stroke:var(--green-dim); animation:dash 1.4s linear infinite; }
+@keyframes dash{ to{ stroke-dashoffset:-16; } }
+.flow-die{ fill:none; stroke:var(--line); stroke-width:1; stroke-dasharray:2 3; }
+.flow-pin{ fill:var(--line); }
 
-/* ============ SECTION HEADERS ============ */
-.section-head{ padding:56px 32px 10px; text-align:center;}
-.section-head h2{ font-size:clamp(1.7rem,4vw,2.5rem);}
-.section-head p{ color:var(--text-mid); max-width:560px; margin:12px auto 0; font-size:.98rem; line-height:1.6;}
-.breadcrumb{ display:flex; justify-content:center; gap:8px; font-family:'IBM Plex Mono'; font-size:.76rem; color:var(--text-low); padding-top:26px; flex-wrap:wrap;}
-.breadcrumb a{ color:var(--text-mid); transition:color .2s;}
-.breadcrumb a:hover{color:var(--green-bright);}
-.breadcrumb .sep{color:var(--green-dim);}
-
-/* ============ STAGE GRID ============ */
-.stage-grid{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:36px 32px 100px; max-width:1180px; margin:0 auto;
+/* ---------- nav cards (home options) ---------- */
+.section-label{ text-align:center; margin:52px 0 26px; }
+.section-label h2{ font-size:28px; }
+.card-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding-bottom:70px; }
+.opt-card{
+  position:relative; padding:26px 20px; border-radius:var(--radius); background:var(--panel);
+  border:1px solid var(--line); overflow:hidden; transition:transform .35s, border-color .35s, box-shadow .35s;
+  --mx:50%; --my:50%;
 }
-@media(max-width:980px){ .stage-grid{grid-template-columns:repeat(2,1fr);} }
-@media(max-width:560px){ .stage-grid{grid-template-columns:1fr;} }
+.opt-card::before{
+  content:''; position:absolute; inset:0; opacity:0; transition:opacity .3s;
+  background:radial-gradient(220px circle at var(--mx) var(--my), rgba(63,207,142,.16), transparent 70%);
+}
+.opt-card:hover::before{ opacity:1; }
+.opt-card:hover{ transform:translateY(-5px); border-color:var(--green-dim); box-shadow:0 18px 34px -18px rgba(0,0,0,.6); }
+.opt-card .pins{ position:absolute; top:0; left:16px; right:16px; display:flex; justify-content:space-between; }
+.opt-card .pins span{ width:2px; height:7px; background:var(--line); display:block; }
+.opt-card .ico{ width:38px; height:38px; border-radius:9px; border:1px solid var(--green-dim); display:flex; align-items:center; justify-content:center; margin-bottom:16px; color:var(--green); }
+.opt-card h3{ font-size:17px; margin-bottom:8px; }
+.opt-card p{ font-size:13.5px; margin:0; }
+.opt-card .arrow{ margin-top:14px; font-family:var(--mono); font-size:12px; color:var(--green-dim); }
+
+/* ---------- breadcrumb ---------- */
+.crumb{ font-family:var(--mono); font-size:12px; color:var(--text-faint); padding:22px 0 4px; display:flex; gap:8px; align-items:center;}
+.crumb a{ color:var(--text-dim); }
+.crumb a:hover{ color:var(--green); }
+
+/* ---------- stage grid (section list pages) ---------- */
+.page-head{ padding:26px 0 10px; }
+.page-head h1{ font-size:36px; margin-bottom:10px; }
+.page-head p{ max-width:600px; }
+.stage-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:34px 0 70px; }
 .stage-card{
-  border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px 20px; background:rgba(9,26,18,.4);
-  position:relative; transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
-  display:flex; flex-direction:column; gap:10px; min-height:168px;
+  position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 18px; transition:transform .3s, border-color .3s, box-shadow .3s; --mx:50%; --my:50%;
 }
-.stage-card:hover{ transform:translateY(-5px) scale(1.015); border-color:var(--green); box-shadow:0 16px 30px rgba(0,0,0,.45), 0 0 22px rgba(74,222,128,.14);}
-.stage-card .num{ font-family:'IBM Plex Mono'; font-size:.72rem; color:var(--green-dim); letter-spacing:.08em;}
-.stage-card:hover .num{ color:var(--green);}
-.stage-card h3{ font-size:1.06rem; line-height:1.3;}
-.stage-card p{ font-size:.8rem; color:var(--text-mid); line-height:1.5; flex:1;}
-.stage-card .bar{ height:2px; width:100%; background:var(--bg-3); border-radius:2px; overflow:hidden; margin-top:auto;}
-.stage-card .bar i{ display:block; height:100%; width:22%; background:linear-gradient(90deg,var(--green-dim),var(--green)); transition:width .4s var(--ease);}
-.stage-card:hover .bar i{ width:100%;}
+.stage-card::before{ content:''; position:absolute; inset:0; border-radius:var(--radius); opacity:0; transition:opacity .3s;
+  background:radial-gradient(200px circle at var(--mx) var(--my), rgba(63,207,142,.14), transparent 70%); }
+.stage-card:hover::before{ opacity:1; }
+.stage-card:hover{ transform:translateY(-4px); border-color:var(--accent,var(--green-dim)); box-shadow:0 16px 30px -18px rgba(0,0,0,.6); }
+.stage-num{ font-family:var(--mono); font-size:11px; color:var(--text-faint); letter-spacing:.06em; }
+.stage-shape{ width:30px; height:30px; margin:12px 0 14px; background:var(--accent,var(--green)); opacity:.85; }
+.stage-card h3{ font-size:16px; margin-bottom:6px; }
+.stage-card p{ font-size:12.5px; margin:0; }
 
-/* ============ STAGE DETAIL ============ */
-.stage-hero{ padding:50px 32px 8px; max-width:900px; margin:0 auto; text-align:center;}
-.stage-hero .kicker{ font-family:'IBM Plex Mono'; color:var(--copper); font-size:.75rem; letter-spacing:.14em; text-transform:uppercase;}
-.stage-hero h2{ font-size:clamp(1.8rem,4.5vw,2.7rem); margin:12px 0 14px;}
-.stage-hero p{ color:var(--text-mid); font-size:1rem; line-height:1.7;}
-<style>
-/* ============ WHAT / WHY / HOW / WHERE ============ */
-.whwh-grid{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
-  padding:10px 32px 8px; max-width:1180px; margin:0 auto;
-}
-@media(max-width:980px){ .whwh-grid{grid-template-columns:repeat(2,1fr);} }
-@media(max-width:560px){ .whwh-grid{grid-template-columns:1fr;} }
-.whwh-card{
-  border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px;
-  background:rgba(9,26,18,.4); transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
-}
-.whwh-card:hover{
-  transform:translateY(-5px); border-color:var(--green-dim);
-  box-shadow:0 14px 28px rgba(0,0,0,.4), 0 0 20px rgba(74,222,128,.10);
-}
-.whwh-card .whwh-tag{
-  display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:.68rem;
-  color:var(--green); letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px;
-}
-.whwh-card .whwh-tag .n{
-  width:20px; height:20px; border:1px solid var(--green-dim); border-radius:5px;
-  display:flex; align-items:center; justify-content:center; font-size:.65rem; color:var(--green-bright);
-}
-.whwh-card h4{ font-size:1rem; margin-bottom:8px; }
-.whwh-card p{ font-size:.84rem; color:var(--text-mid); line-height:1.6; }
-</style>
-.content-grid{
-  display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:38px 32px; max-width:1180px; margin:0 auto;
-}
-@media(max-width:900px){ .content-grid{grid-template-columns:repeat(2,1fr);} }
-@media(max-width:600px){ .content-grid{grid-template-columns:1fr;} }
-.content-card{
-  border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:rgba(9,26,18,.4);
-  transition:transform .3s var(--ease), border-color .3s, box-shadow .3s; display:flex; flex-direction:column;
-}
-.content-card:hover{ transform:translateY(-5px); border-color:var(--green-dim); box-shadow:0 14px 28px rgba(0,0,0,.4);}
-.content-card .thumb{
-  height:130px; border-bottom:1px dashed var(--line);
-  background:
-    repeating-linear-gradient(45deg, rgba(74,222,128,.05) 0 8px, transparent 8px 16px),
-    linear-gradient(160deg, var(--bg-3), var(--bg-1));
-  display:flex; align-items:center; justify-content:center; color:var(--text-low); font-family:'IBM Plex Mono'; font-size:.68rem; letter-spacing:.06em; text-align:center; padding:10px;
-}
-.content-card .body{ padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1;}
-.content-card .kind{ font-family:'IBM Plex Mono'; font-size:.65rem; color:var(--green); letter-spacing:.1em; text-transform:uppercase;}
-.content-card h4{ font-size:1rem; line-height:1.35;}
-.content-card p{ font-size:.82rem; color:var(--text-mid); line-height:1.55; flex:1;}
-.content-card .foot{ font-family:'IBM Plex Mono'; font-size:.68rem; color:var(--text-low); border-top:1px solid var(--line); padding-top:10px; margin-top:4px;}
+/* ---------- stage detail ---------- */
+.stage-hero{ padding:20px 0 30px; border-bottom:1px solid var(--line-soft); margin-bottom:36px; }
+.stage-hero .tag{ font-family:var(--mono); font-size:11.5px; color:var(--accent,var(--green)); letter-spacing:.08em; text-transform:uppercase; }
+.stage-hero h1{ font-size:38px; margin:10px 0 12px; }
+.stage-hero p{ max-width:640px; font-size:15.5px; }
 
-/* ============ CROSS NAV / CTA ============ */
-.cross-nav{ padding:20px 32px 90px; max-width:1180px; margin:0 auto;}
-.cross-nav .title{ text-align:center; font-family:'IBM Plex Mono'; font-size:.76rem; color:var(--text-low); letter-spacing:.12em; text-transform:uppercase; margin-bottom:18px;}
-.cross-nav .cards{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
-@media(max-width:640px){ .cross-nav .cards{grid-template-columns:1fr;} }
-.cross-card{
-  border:1px solid var(--line); border-radius:var(--radius); padding:22px; background:rgba(13,37,27,.3);
-  display:flex; align-items:center; justify-content:space-between; gap:14px; transition:all .3s var(--ease);
+.part-block{ display:grid; grid-template-columns:1fr 1.25fr; gap:34px; align-items:start; margin-bottom:56px; padding-bottom:8px; }
+.part-block.rev{ direction:rtl; }
+.part-block.rev > *{ direction:ltr; }
+.part-media{ position:relative; }
+.media-frame{
+  position:relative; aspect-ratio:4/3; border-radius:12px; overflow:hidden;
+  background:var(--panel); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
 }
-.cross-card:hover{ border-color:var(--copper-dim); background:rgba(207,149,105,.06); transform:translateY(-3px);}
-.cross-card .l .t{ font-family:'IBM Plex Mono'; font-size:.68rem; color:var(--text-low); letter-spacing:.1em; text-transform:uppercase;}
-.cross-card .l h4{ font-size:1.05rem; margin-top:6px;}
-.cross-card svg{ flex-shrink:0; opacity:.7; transition:transform .3s var(--ease);}
-.cross-card:hover svg{ transform:translateX(5px); opacity:1;}
-
-.stage-pager{ display:flex; justify-content:space-between; max-width:1180px; margin:0 auto; padding:0 32px 10px; gap:12px;}
-.stage-pager a{
-  flex:1; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; font-family:'IBM Plex Mono'; font-size:.78rem;
-  color:var(--text-mid); transition:all .25s var(--ease); display:flex; flex-direction:column; gap:4px;
+.media-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+.media-empty{ text-align:center; color:var(--text-faint); font-size:13px; padding:20px; }
+.media-empty .plus{ font-size:26px; display:block; margin-bottom:6px; color:var(--green-dim); }
+.edit-fab{
+  position:absolute; top:10px; right:10px; width:32px; height:32px; border-radius:50%;
+  background:rgba(7,18,16,.85); border:1px solid var(--line); color:var(--text-dim);
+  display:flex; align-items:center; justify-content:center; font-size:14px; opacity:0; transition:opacity .2s, color .2s, border-color .2s;
 }
-.stage-pager a:hover{ border-color:var(--green-dim); color:var(--text-hi); background:rgba(74,222,128,.05);}
-.stage-pager a.next{ text-align:right; align-items:flex-end;}
-.stage-pager .lbl{ color:var(--text-low); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;}
-.stage-pager .empty{ flex:1; }
-
-/* ============ EDA PAGE ============ */
-.eda-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; padding:40px 32px 100px; max-width:1000px; margin:0 auto;}
-@media(max-width:700px){ .eda-grid{grid-template-columns:1fr;} }
-.eda-card{ border:1px solid var(--line); border-radius:var(--radius); padding:22px; background:rgba(9,26,18,.4);}
-.eda-card h4{ color:var(--green-bright); font-size:.95rem; margin-bottom:10px; font-family:'IBM Plex Mono'; letter-spacing:.04em;}
-.eda-card ul{ list-style:none; display:flex; flex-direction:column; gap:6px;}
-.eda-card li{ font-size:.86rem; color:var(--text-mid); padding-left:14px; position:relative;}
-.eda-card li::before{ content:"›"; position:absolute; left:0; color:var(--green-dim);}
-
-/* ============ CONTACT ============ */
-.contact-wrap{ max-width:640px; margin:0 auto; padding:50px 32px 110px; text-align:center;}
-.avatar{
-  width:104px; height:104px; border-radius:50%; margin:0 auto 20px; border:1.5px dashed var(--green-dim);
-  display:flex; align-items:center; justify-content:center; background:rgba(74,222,128,.05); position:relative;
+.part-media:hover .edit-fab, .article-card:hover .edit-fab, .contact-photo:hover .edit-fab{ opacity:1; }
+.edit-fab:hover{ color:var(--green); border-color:var(--green-dim); }
+.part-text .eyebrow{ margin-bottom:12px; }
+.part-text h2{ font-size:22px; margin-bottom:12px; }
+.part-text .body-text{ white-space:pre-wrap; font-size:14.5px; line-height:1.75; color:var(--text-dim); }
+.part-text .body-text.empty{ color:var(--text-faint); font-style:italic; }
+.part-edit-btn{
+  margin-top:14px; font-family:var(--mono); font-size:11.5px; color:var(--text-faint); border:1px dashed var(--line);
+  background:none; padding:7px 12px; border-radius:7px; transition:all .2s;
 }
-.avatar span{font-family:'IBM Plex Mono'; font-size:.62rem; color:var(--text-low); text-align:center; padding:0 10px; line-height:1.4;}
-.contact-list{ display:flex; flex-direction:column; gap:12px; margin-top:30px;}
-.contact-row{
-  display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:12px; padding:14px 18px;
-  background:rgba(9,26,18,.4); transition:all .25s var(--ease); text-align:left;
+.part-edit-btn:hover{ color:var(--green); border-color:var(--green-dim); }
+
+/* ---------- article list (challenges/prep) ---------- */
+.article-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; padding-bottom:30px; }
+.article-card{
+  position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+  transition:transform .3s, border-color .3s;
 }
-.contact-row:hover{ border-color:var(--green-dim); background:rgba(74,222,128,.05); transform:translateX(4px);}
-.contact-row .ic{ width:34px; height:34px; border-radius:8px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--green);}
-.contact-row .k{ font-family:'IBM Plex Mono'; font-size:.66rem; color:var(--text-low); letter-spacing:.1em; text-transform:uppercase;}
-.contact-row .v{ font-size:.92rem; color:var(--text-hi); margin-top:2px;}
+.article-card:hover{ transform:translateY(-4px); border-color:var(--green-dim); }
+.article-card .thumb{ aspect-ratio:16/9; background:var(--panel2); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.article-card .thumb img{ width:100%; height:100%; object-fit:cover; }
+.article-card .thumb-empty{ color:var(--text-faint); font-size:12px; }
+.article-card .body{ padding:18px; }
+.article-card h3{ font-size:16px; margin-bottom:8px; }
+.article-card .body-text{ font-size:13px; color:var(--text-dim); line-height:1.6; white-space:pre-wrap; max-height:96px; overflow:hidden; position:relative; }
+.article-card .body-text.empty{ font-style:italic; color:var(--text-faint); }
+.article-card .del-fab{ position:absolute; top:10px; left:10px; width:30px;height:30px;border-radius:50%; background:rgba(7,18,16,.85); border:1px solid var(--line); color:var(--danger); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s; font-size:13px;}
+.article-card:hover .del-fab{ opacity:1; }
+.add-card{
+  border:1.5px dashed var(--line); border-radius:var(--radius); display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:200px; color:var(--text-faint); font-family:var(--mono); font-size:12.5px; gap:10px; transition:all .25s; background:transparent;
+}
+.add-card:hover{ border-color:var(--green); color:var(--green); background:rgba(63,207,142,.05); }
+.add-card .plus{ font-size:26px; }
 
-/* ============ FOOTER ============ */
-footer.site{ border-top:1px solid var(--line); padding:28px 32px; text-align:center; color:var(--text-low); font-family:'IBM Plex Mono'; font-size:.74rem;}
-footer.site a{ color:var(--text-mid);}
-footer.site a:hover{ color:var(--green-bright);}
+/* ---------- next steps / cross links ---------- */
+.next-steps{ margin:60px 0 80px; padding:32px; border-radius:var(--radius); background:var(--panel); border:1px solid var(--line); }
+.next-steps .eyebrow{ margin-bottom:8px; }
+.next-steps h3{ font-size:20px; margin-bottom:18px; }
+.next-links{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.next-link{
+  display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-radius:10px;
+  background:var(--panel2); border:1px solid var(--line); transition:all .25s;
+}
+.next-link:hover{ border-color:var(--green-dim); background:var(--panel3); transform:translateX(4px); }
+.next-link .l1{ font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em; }
+.next-link .l2{ font-size:15px; margin-top:3px; }
+.next-link .go{ color:var(--green); font-size:18px; }
 
-button.linklike{ background:none; border:none; font:inherit; cursor:pointer; }
-@media (pointer: fine){ button.linklike{cursor:none;} }
+/* ---------- EDA page ---------- */
+.eda-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; padding:20px 0 70px; }
+.eda-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+.eda-card h3{ font-size:16px; margin-bottom:10px; color:var(--copper); }
+
+/* ---------- contact ---------- */
+.contact-wrap{ display:flex; justify-content:center; padding:50px 0 90px; }
+.contact-card{ background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:44px; max-width:520px; width:100%; text-align:center; }
+.contact-photo{ position:relative; width:120px; height:120px; margin:0 auto 20px; border-radius:50%; overflow:hidden; border:2px solid var(--green-dim); background:var(--panel2); display:flex; align-items:center; justify-content:center; }
+.contact-photo img{ width:100%; height:100%; object-fit:cover; }
+.contact-photo .init{ font-family:var(--display); font-size:34px; color:var(--text-faint); }
+.contact-card h2{ font-size:24px; margin-bottom:4px; }
+.contact-card .role{ font-family:var(--mono); font-size:12.5px; color:var(--green); text-transform:uppercase; letter-spacing:.06em; margin-bottom:24px; }
+.contact-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+.contact-row{ display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; text-align:left; transition:all .25s;}
+.contact-row:hover{ border-color:var(--green-dim); transform:translateX(3px); }
+.contact-row .k{ font-family:var(--mono); font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em; }
+.contact-row .v{ font-size:13.5px; word-break:break-all; }
+.edit-contact-btn{ margin-top:22px; }
+
+/* ---------- modal ---------- */
+.modal-overlay{ position:fixed; inset:0; background:rgba(3,8,7,.72); backdrop-filter:blur(4px); z-index:2000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; padding:24px; }
+.modal-overlay.open{ opacity:1; pointer-events:all; }
+.modal-box{ background:var(--panel2); border:1px solid var(--line); border-radius:16px; padding:28px; width:100%; max-width:520px; max-height:88vh; overflow-y:auto; transform:translateY(16px) scale(.98); transition:transform .3s; }
+.modal-overlay.open .modal-box{ transform:translateY(0) scale(1); }
+.modal-box h3{ font-size:18px; margin-bottom:18px; font-family:var(--display); }
+.modal-box label{ display:block; font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; margin:14px 0 6px; }
+.modal-box input[type=text], .modal-box input[type=email], .modal-box input[type=tel], .modal-box input[type=url], .modal-box textarea{
+  width:100%; background:var(--void); border:1px solid var(--line); color:var(--text); padding:11px 13px; border-radius:8px; font-family:var(--body); font-size:14px; resize:vertical;
+}
+.modal-box input:focus, .modal-box textarea:focus{ outline:none; border-color:var(--green-dim); }
+.image-drop{ border:1.5px dashed var(--line); border-radius:10px; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; transition:border-color .2s; background:var(--void); }
+.image-drop:hover{ border-color:var(--green-dim); }
+.image-drop img{ width:100%; height:100%; object-fit:cover; }
+.image-drop .lbl{ font-size:12.5px; color:var(--text-faint); font-family:var(--mono); text-align:center; padding:10px; }
+.modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+.modal-actions .spacer{ flex:1; }
+.mbtn{ font-family:var(--mono); font-size:12.5px; padding:10px 18px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--text-dim); transition:all .2s; }
+.mbtn.primary{ background:var(--green); border-color:var(--green); color:#04140D; font-weight:600; }
+.mbtn.primary:hover{ box-shadow:0 8px 18px -8px var(--green-glow); }
+.mbtn.danger{ color:var(--danger); border-color:rgba(224,113,94,.4); }
+.mbtn.danger:hover{ background:rgba(224,113,94,.1); }
+.mbtn:hover{ border-color:var(--text-dim); }
+.hint{ font-size:11.5px; color:var(--text-faint); margin-top:6px; }
+
+/* ---------- footer ---------- */
+footer{ border-top:1px solid var(--line-soft); padding:26px 36px; text-align:center; font-family:var(--mono); font-size:11.5px; color:var(--text-faint); position:relative; z-index:1; }
+footer a{ color:var(--green); }
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .hero-grid{ grid-template-columns:1fr; }
+  .card-grid{ grid-template-columns:repeat(2,1fr); }
+  .stage-grid{ grid-template-columns:repeat(2,1fr); }
+  .part-block, .part-block.rev{ grid-template-columns:1fr; direction:ltr; }
+  .article-grid{ grid-template-columns:1fr; }
+  .next-links{ grid-template-columns:1fr; }
+  .topnav{ display:none; }
+}
 </style>
 </head>
 <body>
 
-<div class="cursor-ring" id="cursorRing"></div>
-<div class="cursor-dot" id="cursorDot"></div>
+<div class="bg-grid"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
 
-<header class="topnav">
-  <a href="#/" class="brand">
-    <span class="chip"></span> PD Simplified <span class="sub"></span>
-  </a>
-  <nav class="links" id="navLinks">
-    <a href="#/">Home</a>
-    <a href="#/concepts">Concepts</a>
-    <a href="#/challenges">Challenges</a>
-    <a href="#/prepseries">Prep Series</a>
-    <a href="#/eda">EDA</a>
-    <a href="#/contact">Contact</a>
+<header class="topbar">
+  <a href="#/" class="logo" data-nohover="1"><span class="chip"></span>TapeOut<span class="accent">Academy</span></a>
+  <nav class="topnav" id="topnav">
+    <a href="#/section/concepts" data-route="section-concepts">Concepts</a>
+    <a href="#/section/challenges" data-route="section-challenges">Challenges</a>
+    <a href="#/section/prep" data-route="section-prep">Prep Series</a>
+    <a href="#/eda" data-route="eda">EDA</a>
+    <a href="#/contact" data-route="contact">Contact</a>
   </nav>
 </header>
 
-<div id="app"></div>
+<main id="view"></main>
 
-<footer class="site">
-  <div>PD Simplified — a backend physical design learning ground · synthesis → floorplan → power → placement → CTS → routing → STA → PV</div>
+<footer>
+  <span>TapeOut Academy — RTL to GDSII, one node at a time. Built for the physical design community.</span>
 </footer>
 
-<script>
-/* =========================================================================
-   CONTENT MODEL — edit here to add your material.
-   For each stage, add objects to CONTENT.concepts / .challenges / .prepseries
-   Shape: { kind:'Article'|'Challenge'|'Question', title, text, meta, img }
-   'img' is optional — leave blank to keep the placeholder thumbnail.
-   ========================================================================= */
-const STAGES = [
-  {id:'synthesis',    num:'01', name:'Synthesis',               short:'RTL → Gates',        desc:'Translating synthesizable RTL into an optimized gate-level netlist under timing, area and power constraints.'},
-  {id:'floorplanning',num:'02', name:'Floorplanning',           short:'Floorplan', desc:'Defining die/core size, macro placement, pin assignment and blockages that set the physical shape of the design.'},
-  {id:'powerplanning',num:'03', name:'Power Planning',          short:'Powerplan',          desc:'Building the power delivery network — rings, stripes, rails and via arrays that keep IR drop and EM in check.'},
-  {id:'placement',    num:'04', name:'Placement',               short:'Placement',      desc:'Legal, congestion- and timing-aware placement of standard cells across the core area.'},
-  {id:'cts',          num:'05', name:'Clock Tree Synthesis',    short:'CTS',  desc:'Building balanced clock trees that minimize skew and insertion delay across all sequential elements.'},
-  {id:'routing',      num:'06', name:'Routing',                 short:'Route', desc:'Global and detailed routing of every net while honoring DRC rules, congestion and signal integrity.'},
-  {id:'sta',          num:'07', name:'STA',                     short:'STA',      desc:'Static timing analysis across corners and modes to close setup, hold and other timing checks.'},
-  {id:'pv',           num:'08', name:'Physical Verification',   short:'DRC · LVS · ERC',     desc:'Signoff checks — DRC, LVS, ERC, antenna and density — that confirm the layout is manufacturable and correct.'}
-];
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">Edit content</h3>
+    <label id="lblHeading">Heading</label>
+    <input type="text" id="modalHeading" placeholder="e.g. Cell density optimization">
+    <label>Image</label>
+    <div class="image-drop" id="imageDrop">
+      <img id="modalImgPreview" style="display:none">
+      <span class="lbl" id="imageDropLabel">Click to upload an image<br>(auto-resized, JPEG)</span>
+    </div>
+    <input type="file" id="modalFile" accept="image/*" hidden>
+    <label>Content</label>
+    <textarea id="modalText" rows="8" placeholder="Write the article, explanation, or notes here..."></textarea>
+    <p class="hint">This is saved to the site so all visitors will see it.</p>
+    <div class="modal-actions">
+      <button class="mbtn danger hidden" id="modalDelete">Delete</button>
+      <span class="spacer"></span>
+      <button class="mbtn" id="modalCancel">Cancel</button>
+      <button class="mbtn primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
 
-function placeholderCards(sectionLabel, n){
-  const arr=[];
-  for(let i=1;i<=n;i++){
-    arr.push({
-      kind: sectionLabel,
-      title: `Add your ${sectionLabel.toLowerCase()} #${i}`,
-      text: `This card is a placeholder. Edit the CONTENT object in the script to replace this with your own write-up, image and notes.`,
-      meta: 'Draft · not yet published',
-      img: ''
-    });
-  }
-  return arr;
-}
-const CONTENT = { concepts:{}, challenges:{}, prepseries:{} };
-STAGES.forEach(s=>{
-  CONTENT.concepts[s.id]   = placeholderCards('Article', 3);
-  CONTENT.challenges[s.id] = placeholderCards('Challenge', 3);
-  CONTENT.prepseries[s.id] = placeholderCards('Question', 3);
-});
 <script>
-/* ============ CONCEPTS: WHAT / WHY / HOW / WHERE ============
-   Edit the text below per stage. Leave as-is to keep placeholders. */
-const CONCEPT_BREAKDOWN = {};
-STAGES.forEach(s=>{
-  CONCEPT_BREAKDOWN[s.id] = {
-    what:  `Add a short definition of what ${s.name} is.`,
-    why:   `Add why ${s.name} matters in the backend flow.`,
-    how:   `Add a summary of how ${s.name} works, step by step.`,
-    where: `Add where ${s.name} fits — what comes before and after it.`
-  };
-});
-</script>
-const SECTION_META = {
-  concepts:   {label:'Concepts',    path:'concepts',   article:'Article',  tagline:'Core theory for every physical design stage.', icon:'◆'},
-  challenges: {label:'Challenges',  path:'challenges', article:'Challenge',tagline:'Hands-on problems that test what you know.', icon:'▲'},
-  prepseries: {label:'Prep Series', path:'prepseries', article:'Question', tagline:'Interview-style questions, stage by stage.', icon:'●'}
+/* =========================================================
+   DATA
+   ========================================================= */
+const STAGES = [
+  {id:'synthesis',    n:'01', name:'Synthesis',                tag:'RTL → Gates',      color:'#5EC8E0', blurb:'Translating RTL logic into a technology-mapped gate-level netlist.'},
+  {id:'floorplanning',n:'02', name:'Floorplanning',             tag:'Chip Layout',      color:'#3FCF8E', blurb:'Defining die/core area, macro placement, power rings and I/O layout.'},
+  {id:'powerplanning',n:'03', name:'Power Planning',            tag:'PDN Design',       color:'#E0A25E', blurb:'Building the power delivery network: rings, straps, and rails.'},
+  {id:'placement',    n:'04', name:'Placement',                 tag:'Cell Legalization',color:'#B98CE0', blurb:'Placing standard cells to optimize timing, congestion and power.'},
+  {id:'cts',          n:'05', name:'Clock Tree Synthesis',      tag:'Skew & Latency',   color:'#E0715E', blurb:'Building balanced clock trees to distribute clock with minimal skew.'},
+  {id:'routing',      n:'06', name:'Routing',                   tag:'Metal Interconnect',color:'#5ED0A0', blurb:'Connecting placed cells with metal wires across routing layers.'},
+  {id:'sta',          n:'07', name:'STA',                       tag:'Timing Signoff',   color:'#E0C15E', blurb:'Verifying setup/hold timing across all corners and modes.'},
+  {id:'pv',           n:'08', name:'Physical Verification',     tag:'DRC · LVS · ERC',  color:'#6E9CE0', blurb:'Ensuring the layout is manufacturable and matches the schematic.'}
+];
+const STAGE_MAP = Object.fromEntries(STAGES.map(s=>[s.id,s]));
+
+const SECTIONS = {
+  concepts:  {title:'Concepts',    short:'Concept',  icon:iconBook(),  desc:'Core theory behind every stage of the physical design backend flow — the what, why, and how.'},
+  challenges:{title:'Challenges',  short:'Challenge', icon:iconBolt(),  desc:'Real-world problems, debug scenarios and hands-on exercises engineers face at each stage.'},
+  prep:      {title:'Prep Series', short:'Prep',      icon:iconTarget(),desc:'Interview questions and rapid-fire concepts to help you crack your next PD interview.'}
 };
 
-/* ============ ROUTER ============ */
-const app = document.getElementById('app');
+const CONCEPT_PARTS = [
+  {key:'what', label:'WHAT IS IT', title:t=>`What is ${t}?`},
+  {key:'why',  label:'WHY IT MATTERS', title:t=>`Why ${t} matters`},
+  {key:'how',  label:'HOW IT WORKS', title:t=>`How ${t} works`},
+  {key:'flow', label:'TOOLS & FLOW', title:t=>`Tools & flow for ${t}`}
+];
 
-function svgIcon(name){
-  const icons = {
-    arrow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    mail:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-    phone:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .6 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c1 .3 2 .5 3 .6a2 2 0 0 1 1.7 2z"/></svg>',
-    linkedin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM3.5 8.75h3.9V21H3.5V8.75zm6.9 0h3.74v1.68h.05c.52-.98 1.8-2 3.7-2 3.96 0 4.7 2.6 4.7 6V21h-3.9v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.97V21h-3.9V8.75z"/></svg>',
-    id:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.6-3.8 5-5.2 7-5.2s5.4 1.4 7 5.2"/></svg>'
-  };
-  return icons[name]||'';
+/* =========================================================
+   ICONS (small inline svg, stroke = currentColor)
+   ========================================================= */
+function iconBook(){return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>`}
+function iconBolt(){return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>`}
+function iconTarget(){return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>`}
+function iconChip(){return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`}
+
+/* =========================================================
+   STORAGE HELPERS  (shared:true -> visible to every visitor)
+   ========================================================= */
+async function loadJSON(key, fallback){
+  try{
+    const r = await window.storage.get(key, true);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function saveJSON(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), true); return true; }
+  catch(e){ console.error('storage save failed', e); return false; }
+}
+async function deleteKey(key){
+  try{ await window.storage.delete(key, true); }catch(e){}
 }
 
-function crossNav(currentSection){
-  const others = Object.keys(SECTION_META).filter(k=>k!==currentSection);
-  return `
-  <div class="cross-nav">
-    <div class="title">Keep going</div>
-    <div class="cards">
-      ${others.map(k=>`
-        <a class="cross-card" href="#/${SECTION_META[k].path}">
-          <div class="l">
-            <div class="t">${SECTION_META[k].icon} ${SECTION_META[k].label}</div>
-            <h4>${SECTION_META[k].tagline}</h4>
-          </div>
-          ${svgIcon('arrow')}
-        </a>`).join('')}
-    </div>
-  </div>`;
+function resizeImage(file, maxW=1100, quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, maxW/img.width);
+        const w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+        const canvas = document.createElement('canvas');
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-function breadcrumb(parts){
-  return `<div class="breadcrumb">${parts.map((p,i)=>{
-    const isLast = i===parts.length-1;
-    const sep = i>0 ? '<span class="sep">/</span>' : '';
-    return sep + (isLast ? `<span>${p.label}</span>` : `<a href="#${p.href}">${p.label}</a>`);
-  }).join('')}</div>`;
+/* =========================================================
+   ROUTER
+   ========================================================= */
+const view = document.getElementById('view');
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/,'');
+  const parts = h.split('/').filter(Boolean);
+  return parts;
 }
+async function route(){
+  const p = parseHash();
+  updateNavActive(p);
+  let html = '';
+  if(p.length===0){ html = renderHome(); }
+  else if(p[0]==='section' && SECTIONS[p[1]]){ html = renderSectionList(p[1]); }
+  else if(p[0]==='stage' && SECTIONS[p[1]] && STAGE_MAP[p[2]]){ await renderStageDetail(p[1], p[2]); return; }
+  else if(p[0]==='eda'){ html = renderEda(); }
+  else if(p[0]==='contact'){ await renderContact(); return; }
+  else { html = renderHome(); }
+  mount(html);
+}
+function mount(html){
+  view.innerHTML = `<div class="view">${html}</div>`;
+  window.scrollTo({top:0, behavior:'smooth'});
+  hydrateCommon();
+}
+function updateNavActive(p){
+  document.querySelectorAll('#topnav a').forEach(a=>a.classList.remove('active'));
+  const route = p[0]==='section' ? `section-${p[1]}` : (p[0]==='eda'?'eda':(p[0]==='contact'?'contact':''));
+  const active = document.querySelector(`#topnav a[data-route="${route}"]`);
+  if(active) active.classList.add('active');
+}
+window.addEventListener('hashchange', route);
 
+/* =========================================================
+   HOME
+   ========================================================= */
 function renderHome(){
-  app.innerHTML = `
-  <div class="view">
-    <section class="hero">
-      <div class="eyebrow"><span class="dot"></span> Backend Physical Design</div>
-      <h1>Learn the <em>silicon-to-tapeout</em> flow, one stage at a time.</h1>
-      <p class="lead">From RTL synthesis to physical verification — concepts, hands-on challenges and interview prep, mapped to the real ASIC backend flow.</p>
-      <div class="flow-stage" id="flowStage">${flowSVG()}</div>
-      <div class="flow-hint">move your cursor across the Die — trace the flow</div>
-    </section>
-
-    <div class="home-nav-grid">
-      <a class="nav-card" href="#/concepts">
-        <div class="tag">◆ 8 stages</div>
-        <h3>Concepts</h3>
-        <p>Theory and fundamentals behind every stage of the backend flow.</p>
-        <div class="go">Explore concepts ${svgIcon('arrow')}</div>
-      </a>
-      <a class="nav-card" href="#/challenges">
-        <div class="tag">▲ 8 stages</div>
-        <h3>Challenges</h3>
-        <p>Practical problems and layouts to test your understanding.</p>
-        <div class="go">Take a challenge ${svgIcon('arrow')}</div>
-      </a>
-      <a class="nav-card" href="#/prepseries">
-        <div class="tag">● 8 stages</div>
-        <h3>Prep Series</h3>
-        <p>Interview questions organized by stage, from basics to depth.</p>
-        <div class="go">Start prepping ${svgIcon('arrow')}</div>
-      </a>
-      <a class="nav-card" href="#/eda">
-        <div class="tag">▣ tooling</div>
-        <h3>EDA</h3>
-        <p>The industry EDA tools used across the physical design flow.</p>
-        <div class="go">View tools ${svgIcon('arrow')}</div>
-      </a>
+  return `
+  <section class="hero container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Physical Design · Backend Flow</div>
+        <h1>From RTL to <span class="hl">Tapeout.</span><br>Master the ASIC backend flow.</h1>
+        <p class="lead">A structured path through synthesis, floorplanning, placement, CTS, routing, STA and physical verification — built for engineers who want to actually understand the silicon, not just click through tools.</p>
+        <div class="btn-row">
+          <a class="btn" href="#/section/concepts">Explore Concepts →</a>
+          <a class="btn ghost" href="#/section/prep">Interview Prep</a>
+        </div>
+      </div>
+      <div class="flow-wrap">${flowDiagramSVG()}</div>
     </div>
-  </div>`;
-  initFlowInteractivity();
+  </section>
+
+  <section class="container">
+    <div class="section-label">
+      <div class="eyebrow" style="justify-content:center">Choose your path</div>
+      <h2>Everything the backend flow needs, in one place</h2>
+    </div>
+    <div class="card-grid stagger">
+      ${optCard('#/section/concepts', iconBook(), 'Concepts', 'Deep dives into every stage — what it is, why it matters, and how it works.')}
+      ${optCard('#/section/challenges', iconBolt(), 'Challenges', 'Debug scenarios and real design problems, stage by stage.')}
+      ${optCard('#/section/prep', iconTarget(), 'Prep Series', 'Interview questions and rapid revision for every stage of the flow.')}
+      ${optCard('#/eda', iconChip(), 'EDA', 'The tool ecosystem behind synthesis, place & route, and signoff.')}
+    </div>
+  </section>`;
+}
+function optCard(href, icon, title, desc){
+  return `<a class="opt-card" href="${href}">
+    <div class="pins">${Array.from({length:6}).map(()=>'<span></span>').join('')}</div>
+    <div class="ico">${icon}</div>
+    <h3>${title}</h3>
+    <p>${desc}</p>
+    <div class="arrow">ENTER →</div>
+  </a>`;
 }
 
-function flowSVG(){
-  // 8 nodes laid out like a winding floorplan path
-  const positions = [
-    {x:60,  y:210}, {x:190, y:100}, {x:330, y:210}, {x:470, y:100},
-    {x:610, y:210}, {x:750, y:100}, {x:890, y:210}, {x:960, y:100}
-  ];
-  let path = `M ${positions[0].x} ${positions[0].y}`;
-  for(let i=1;i<positions.length;i++){ path += ` L ${positions[i].x} ${positions[i].y}`; }
-
-  const nodes = STAGES.map((s,i)=>{
-    const p = positions[i];
-    return `
-    <g class="flow-node" data-x="${p.x}" data-y="${p.y}" transform="translate(${p.x},${p.y})">
-      <circle class="flow-node-glow" r="22" fill="url(#glowGrad)"></circle>
-      <circle class="flow-node-circle" r="13"></circle>
-      <text class="flow-node-num" text-anchor="middle" y="-20">${s.num}</text>
-      <text class="flow-node-label" text-anchor="middle" y="30">${s.short.split(' ')[0]}</text>
+function flowDiagramSVG(){
+  const boxW=118, boxH=46, gapX=14, gapY=20, cols=2;
+  let nodes='', edges='';
+  STAGES.forEach((s,i)=>{
+    const col = i%cols, row = Math.floor(i/cols);
+    const x = 30 + col*(boxW+gapX);
+    const y = 30 + row*(boxH+gapY);
+    nodes += `<g class="flow-node" data-depth="${(i%3)+1}" transform="translate(${x},${y})">
+      <rect width="${boxW}" height="${boxH}" rx="8"></rect>
+      <text x="10" y="17" class="num">${s.n}</text>
+      <text x="10" y="33">${s.name.length>16?s.name.slice(0,14)+'…':s.name}</text>
     </g>`;
-  }).join('');
-
-  return `
-  <svg viewBox="0 0 1020 260" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#4ade80" stop-opacity="0.55"/>
-        <stop offset="100%" stop-color="#4ade80" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <path class="flow-trace" d="${path}" stroke-dasharray="4 5"></path>
-    <circle r="4" fill="#8bffb0">
-      <animateMotion dur="7s" repeatCount="indefinite" path="${path}"/>
-    </circle>
+    if(i<STAGES.length-1){
+      const nCol=(i+1)%cols, nRow=Math.floor((i+1)/cols);
+      const x1 = col===0? x+boxW : x, y1 = y+boxH/2;
+      const x2 = nCol===0? x+30-30+0 : 0;
+      if(col===0 && nCol===1){
+        edges += `<path class="flow-edge live" d="M${x+boxW} ${y+boxH/2} H${30+(boxW+gapX)} "></path>`;
+      } else {
+        const fx = x+boxW/2, fy=y+boxH;
+        const tx = 30+boxW/2, ty = 30+(row+1)*(boxH+gapY);
+        edges += `<path class="flow-edge live" d="M${fx} ${fy} V${ty}"></path>`;
+      }
+    }
+  });
+  const totalRows = Math.ceil(STAGES.length/cols);
+  const w = 30*2+boxW*cols+gapX*(cols-1);
+  const h = 30*2+boxH*totalRows+gapY*(totalRows-1);
+  return `<svg id="flowSvg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+    <rect class="flow-die" x="6" y="6" width="${w-12}" height="${h-12}" rx="16"></rect>
+    ${Array.from({length:10}).map((_,i)=>`<circle class="flow-pin" cx="${6+((w-12)/9)*i}" cy="4" r="1.6"></circle><circle class="flow-pin" cx="${6+((w-12)/9)*i}" cy="${h-4}" r="1.6"></circle>`).join('')}
+    ${edges}
     ${nodes}
   </svg>`;
 }
 
-function initFlowInteractivity(){
-  const stage = document.getElementById('flowStage');
-  if(!stage) return;
-  const svgEl = stage.querySelector('svg');
-  const nodes = [...stage.querySelectorAll('.flow-node')];
-  function onMove(clientX, clientY){
-    const rect = svgEl.getBoundingClientRect();
-    const vb = svgEl.viewBox.baseVal;
-    const sx = (clientX-rect.left)/rect.width*vb.width;
-    const sy = (clientY-rect.top)/rect.height*vb.height;
-    nodes.forEach(n=>{
-      const x = parseFloat(n.dataset.x), y = parseFloat(n.dataset.y);
-      const d = Math.hypot(sx-x, sy-y);
-      const t = Math.max(0, 1 - d/220);
-      n.querySelector('.flow-node-glow').style.opacity = t.toFixed(2);
-      n.querySelector('.flow-node-circle').style.stroke = t>0.15 ? '#8bffb0' : '';
-      n.querySelector('.flow-node-circle').style.filter = t>0.15 ? `drop-shadow(0 0 ${6+t*10}px rgba(74,222,128,.8))` : '';
-    });
-  }
-  stage.addEventListener('mousemove', e=>onMove(e.clientX, e.clientY));
-  stage.addEventListener('mouseleave', ()=>{
-    nodes.forEach(n=>{ n.querySelector('.flow-node-glow').style.opacity=0; n.querySelector('.flow-node-circle').style.filter=''; });
-  });
-}
-
-function renderStageGrid(sectionKey){
-  const meta = SECTION_META[sectionKey];
-  app.innerHTML = `
-  <div class="view">
-    <div class="section-head">
-      ${breadcrumb([{label:'Home',href:'/'},{label:meta.label}])}
-      <h2>${meta.label}</h2>
-      <p>${meta.tagline} Pick a stage of the backend flow to dive in.</p>
+/* =========================================================
+   SECTION LIST (concepts / challenges / prep)
+   ========================================================= */
+function renderSectionList(sectionId){
+  const meta = SECTIONS[sectionId];
+  return `
+  <section class="container">
+    <div class="crumb"><a href="#/">Home</a><span>/</span><span>${meta.title}</span></div>
+    <div class="page-head">
+      <div class="eyebrow">${meta.title}</div>
+      <h1>${meta.title} across the backend flow</h1>
+      <p>${meta.desc}</p>
     </div>
-    <div class="stage-grid">
+    <div class="stage-grid stagger">
       ${STAGES.map(s=>`
-        <a class="stage-card" href="#/${meta.path}/${s.id}">
-          <div class="num">${s.num} / 08</div>
+        <a class="stage-card" href="#/stage/${sectionId}/${s.id}" style="--accent:${s.color}">
+          <div class="stage-num">STAGE ${s.n}</div>
+          <div class="stage-shape" style="--accent:${s.color}; border-radius:${stageShapeRadius(s.id)}"></div>
           <h3>${s.name}</h3>
-          <p>${s.short}</p>
-          <div class="bar"><i></i></div>
+          <p>${s.tag}</p>
         </a>`).join('')}
     </div>
-    ${crossNav(sectionKey)}
-  </div>`;
+  </section>`;
+}
+function stageShapeRadius(id){
+  const idx = STAGES.findIndex(s=>s.id===id);
+  const shapes = ['6px','50%','3px','10px 2px','50% 6px','2px','8px','50% 2px'];
+  return shapes[idx%shapes.length];
 }
 
-function renderStageDetail(sectionKey, stageId){
-  const meta = SECTION_META[sectionKey];
-  const idx = STAGES.findIndex(s=>s.id===stageId);
-  if(idx===-1){ renderNotFound(); return; }
-  const stage = STAGES[idx];
-  const items = (CONTENT[sectionKey] && CONTENT[sectionKey][stageId]) || [];
-  const prev = STAGES[idx-1], next = STAGES[idx+1];
+/* =========================================================
+   STAGE DETAIL
+   ========================================================= */
+async function renderStageDetail(sectionId, stageId){
+  const meta = SECTIONS[sectionId];
+  const stage = STAGE_MAP[stageId];
+  const otherSections = Object.keys(SECTIONS).filter(k=>k!==sectionId);
 
-  app.innerHTML = `
-  <div class="view">
+  const shell = `
+  <section class="container">
+    <div class="crumb">
+      <a href="#/">Home</a><span>/</span>
+      <a href="#/section/${sectionId}">${meta.title}</a><span>/</span>
+      <span>${stage.name}</span>
+    </div>
     <div class="stage-hero">
-      ${breadcrumb([{label:'Home',href:'/'},{label:meta.label,href:'/'+meta.path},{label:stage.name}])}
-      <div class="kicker">${meta.icon} ${meta.label} · Stage ${stage.num} of 08</div>
-      <h2>${stage.name}</h2>
-      <p>${stage.desc}</p>
+      <div class="tag" style="--accent:${stage.color}">${meta.title} · Stage ${stage.n}</div>
+      <h1>${stage.name}</h1>
+      <p>${stage.blurb}</p>
     </div>
-    ${sectionKey === 'concepts' ? `
-    <div class="whwh-grid">
-      <div class="whwh-card">
-        <div class="whwh-tag"><span class="n">1</span> What</div>
-        <h4>What is it</h4>
-        <p>${CONCEPT_BREAKDOWN[stageId].what}</p>
+    <div id="stageBody">${loadingBlock()}</div>
+    <div class="next-steps">
+      <div class="eyebrow">Keep going</div>
+      <h3>Continue with ${stage.name}</h3>
+      <div class="next-links">
+        ${otherSections.map(k=>`
+          <a class="next-link" href="#/stage/${k}/${stageId}">
+            <div><div class="l1">${SECTIONS[k].short}</div><div class="l2">${SECTIONS[k].title} — ${stage.name}</div></div>
+            <div class="go">→</div>
+          </a>`).join('')}
       </div>
-      <div class="whwh-card">
-        <div class="whwh-tag"><span class="n">2</span> Why</div>
-        <h4>Why it matters</h4>
-        <p>${CONCEPT_BREAKDOWN[stageId].why}</p>
-      </div>
-      <div class="whwh-card">
-        <div class="whwh-tag"><span class="n">3</span> How</div>
-        <h4>How it works</h4>
-        <p>${CONCEPT_BREAKDOWN[stageId].how}</p>
-      </div>
-      <div class="whwh-card">
-        <div class="whwh-tag"><span class="n">4</span> Where</div>
-        <h4>Where it fits</h4>
-        <p>${CONCEPT_BREAKDOWN[stageId].where}</p>
-      </div>
-    </div>` : ''}
-    <div class="content-grid">
-      ${items.map(it=>`
-        <div class="content-card">
-          <div class="thumb">${it.img ? `<img src="${it.img}" alt="" style="width:100%;height:100%;object-fit:cover;">` : '[ image placeholder — add later ]'}</div>
-          <div class="body">
-            <div class="kind">${it.kind}</div>
-            <h4>${it.title}</h4>
-            <p>${it.text}</p>
-            <div class="foot">${it.meta}</div>
-          </div>
-        </div>`).join('')}
     </div>
+  </section>`;
+  mount(shell);
 
-    <div class="stage-pager">
-      ${prev ? `<a class="prev" href="#/${meta.path}/${prev.id}"><span class="lbl">← Previous</span><span>${prev.name}</span></a>` : '<div class="empty"></div>'}
-      ${next ? `<a class="next" href="#/${meta.path}/${next.id}"><span class="lbl">Next →</span><span>${next.name}</span></a>` : '<div class="empty"></div>'}
-    </div>
+  const bodyEl = document.getElementById('stageBody');
+  if(sectionId==='concepts'){
+    bodyEl.innerHTML = await renderConceptParts(stageId, stage);
+  } else {
+    bodyEl.innerHTML = await renderArticleList(sectionId, stageId, stage);
+  }
+  hydrateCommon();
+  hydrateStageDetail(sectionId, stageId);
+}
+function loadingBlock(){ return `<p style="font-family:var(--mono); font-size:12px; color:var(--text-faint);">LOADING CONTENT…</p>`; }
 
-    ${crossNav(sectionKey)}
+async function renderConceptParts(stageId, stage){
+  const blocks = await Promise.all(CONCEPT_PARTS.map(part=>loadJSON(`concept:${stageId}:${part.key}`, null)));
+  return CONCEPT_PARTS.map((part,i)=>{
+    const data = blocks[i] || {};
+    const rev = i%2===1;
+    return `
+    <div class="part-block ${rev?'rev':''}" data-part="${part.key}">
+      <div class="part-media">
+        <div class="media-frame">
+          ${data.image ? `<img src="${data.image}" alt="${part.label}">` : `<div class="media-empty"><span class="plus">+</span>No image yet</div>`}
+        </div>
+        <button class="edit-fab" data-edit-concept="${part.key}" aria-label="Edit image">✎</button>
+      </div>
+      <div class="part-text">
+        <div class="eyebrow">${part.label}</div>
+        <h2>${part.title(stage.name)}</h2>
+        <div class="body-text ${data.text?'':'empty'}">${data.text ? escapeHtml(data.text) : 'No content added yet for this part. Click "Add content" to write the explanation.'}</div>
+        <button class="part-edit-btn" data-edit-concept="${part.key}">${data.text||data.image ? '✎ Edit this part' : '+ Add content'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function renderArticleList(sectionId, stageId, stage){
+  const listKey = `list:${sectionId}:${stageId}`;
+  const items = await loadJSON(listKey, []);
+  const noun = sectionId==='challenges' ? 'challenge' : 'interview question';
+  return `
+  <div class="eyebrow">${sectionId==='challenges'?'Practice Challenges':'Interview Questions'}</div>
+  <h2 style="font-size:22px; margin-bottom:22px;">${items.length} ${noun}${items.length===1?'':'s'} for ${stage.name}</h2>
+  <div class="article-grid" id="articleGrid" data-list-key="${listKey}">
+    ${items.map(item=>`
+      <div class="article-card" data-item-id="${item.id}">
+        <button class="del-fab" data-del-item="${item.id}" aria-label="Delete">✕</button>
+        <div class="thumb">${item.image?`<img src="${item.image}" alt="">`:`<span class="thumb-empty">No image</span>`}</div>
+        <div class="body">
+          <h3>${escapeHtml(item.heading||'Untitled')}</h3>
+          <div class="body-text ${item.text?'':'empty'}">${item.text?escapeHtml(item.text):'No content added yet.'}</div>
+        </div>
+        <button class="edit-fab" data-edit-item="${item.id}" aria-label="Edit" style="opacity:1;">✎</button>
+      </div>`).join('')}
+    <button class="add-card" id="addArticleBtn"><span class="plus">+</span>Add ${noun}</button>
   </div>`;
 }
 
-function renderEDA(){
-  app.innerHTML = `
-  <div class="view">
-    <div class="section-head">
-      ${breadcrumb([{label:'Home',href:'/'},{label:'EDA'}])}
-      <h2>EDA Tooling</h2>
-      <p>The tool categories used to carry a design through the physical design flow. Edit the EDA_TOOLS object in the script to customize this list.</p>
+function hydrateStageDetail(sectionId, stageId){
+  const stage = STAGE_MAP[stageId];
+  if(sectionId==='concepts'){
+    document.querySelectorAll('[data-edit-concept]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const partKey = btn.getAttribute('data-edit-concept');
+        const partMeta = CONCEPT_PARTS.find(p=>p.key===partKey);
+        const storeKey = `concept:${stageId}:${partKey}`;
+        const current = await loadJSON(storeKey, {});
+        openEditor({
+          title:`Edit — ${partMeta.title(stage.name)}`,
+          heading:null,
+          text:current.text||'', image:current.image||'',
+          onSave: async ({text,image})=>{
+            await saveJSON(storeKey, {text,image});
+            route();
+          }
+        });
+      });
+    });
+  } else {
+    const listKey = `list:${sectionId}:${stageId}`;
+    const addBtn = document.getElementById('addArticleBtn');
+    if(addBtn) addBtn.addEventListener('click', ()=>{
+      openEditor({
+        title: sectionId==='challenges' ? 'Add a new challenge' : 'Add an interview question',
+        heading:'', text:'', image:'',
+        headingLabel: sectionId==='challenges' ? 'Challenge title' : 'Question',
+        onSave: async ({heading,text,image})=>{
+          const items = await loadJSON(listKey, []);
+          items.push({id:'i'+Date.now(), heading, text, image});
+          await saveJSON(listKey, items);
+          route();
+        }
+      });
+    });
+    document.querySelectorAll('[data-edit-item]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const id = btn.getAttribute('data-edit-item');
+        const items = await loadJSON(listKey, []);
+        const item = items.find(x=>x.id===id);
+        if(!item) return;
+        openEditor({
+          title:'Edit entry',
+          heading:item.heading, text:item.text, image:item.image,
+          headingLabel: sectionId==='challenges' ? 'Challenge title' : 'Question',
+          showDelete:true,
+          onSave: async ({heading,text,image})=>{
+            item.heading=heading; item.text=text; item.image=image;
+            await saveJSON(listKey, items);
+            route();
+          },
+          onDelete: async ()=>{
+            const filtered = items.filter(x=>x.id!==id);
+            await saveJSON(listKey, filtered);
+            route();
+          }
+        });
+      });
+    });
+    document.querySelectorAll('[data-del-item]').forEach(btn=>{
+      btn.addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        const id = btn.getAttribute('data-del-item');
+        if(!confirm('Delete this entry?')) return;
+        const items = await loadJSON(listKey, []);
+        await saveJSON(listKey, items.filter(x=>x.id!==id));
+        route();
+      });
+    });
+  }
+}
+
+/* =========================================================
+   EDA PAGE
+   ========================================================= */
+function renderEda(){
+  const cats = [
+    {name:'Synthesis & DFT', tools:'Genus, Design Compiler, DFT Compiler'},
+    {name:'Place & Route', tools:'Innovus, ICC2'},
+    {name:'Static Timing Analysis', tools:'PrimeTime, Tempus'},
+    {name:'Physical Verification', tools:'Calibre, ICV'}
+  ];
+  return `
+  <section class="container">
+    <div class="crumb"><a href="#/">Home</a><span>/</span><span>EDA</span></div>
+    <div class="page-head">
+      <div class="eyebrow">EDA Ecosystem</div>
+      <h1>The tools behind the flow</h1>
+      <p>A quick reference to the EDA tool categories used across the ASIC backend — add detailed notes for each as your library grows.</p>
     </div>
-    <div class="eda-grid">
-      ${[
-        {h:'Synthesis', items:['Synopsys Design Compiler / Fusion Compiler','Cadence Genus']},
-        {h:'Place &amp; Route', items:['Cadence Innovus','Synopsys ICC2 / Fusion Compiler']},
-        {h:'Static Timing Analysis', items:['Synopsys PrimeTime','Cadence Tempus']},
-        {h:'Physical Verification', items:['Siemens Calibre','Synopsys IC Validator']}
-      ].map(c=>`
+    <div class="eda-grid stagger" id="edaGrid">
+      ${cats.map((c,i)=>`
         <div class="eda-card">
-          <h4>${c.h}</h4>
-          <ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+          <h3>${c.name}</h3>
+          <p style="font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-bottom:12px;">${c.tools}</p>
+          <div class="body-text eda-text" data-eda-key="eda:${i}" data-eda-idx="${i}"></div>
+          <button class="part-edit-btn" data-eda-edit="${i}" data-eda-name="${c.name}">✎ Edit notes</button>
         </div>`).join('')}
     </div>
-    ${crossNav('__eda__')}
-  </div>`;
+  </section>`;
 }
 
-function renderContact(){
-  app.innerHTML = `
-  <div class="view">
-    <div class="section-head">
-      ${breadcrumb([{label:'Home',href:'/'},{label:'Contact'}])}
-      <h2>Contact</h2>
-      <p>Reach out, or connect on LinkedIn.</p>
-    </div>
+/* =========================================================
+   CONTACT PAGE
+   ========================================================= */
+async function renderContact(){
+  const info = await loadJSON('contact:info', {});
+  const html = `
+  <section class="container">
+    <div class="crumb"><a href="#/">Home</a><span>/</span><span>Contact</span></div>
     <div class="contact-wrap">
-      <div class="avatar"><span>profile photo<br>placeholder</span></div>
-      <div class="contact-list">
-        <div class="contact-row"><div class="ic">${svgIcon('id')}</div><div><div class="k">Name</div><div class="v">KAMMA SURYATEJA</div></div></div>
-        <a class="contact-row" href="#"><div class="ic">${svgIcon('linkedin')}</div><div><div class="k">LinkedIn</div><div class="v">https://www.linkedin.com/in/kamma-suryateja</div></div></a>
-        <a class="contact-row" href="mailto:you@example.com"><div class="ic">${svgIcon('mail')}</div><div><div class="k">Email</div><div class="v">surya.physicaldesign@gmail.com.com</div></div></a>
-        <a class="contact-row" href="tel:+910000000000"><div class="ic">${svgIcon('phone')}</div><div><div class="k">Phone</div><div class="v">+91 7386167635</div></div></a>
+      <div class="contact-card">
+        <div class="contact-photo">
+          ${info.photo ? `<img src="${info.photo}" alt="Profile photo">` : `<span class="init">${(info.name||'PD').slice(0,2).toUpperCase()}</span>`}
+          <button class="edit-fab" id="editContactPhoto" style="opacity:1;">✎</button>
+        </div>
+        <h2>${escapeHtml(info.name||'Your Name')}</h2>
+        <div class="role">${escapeHtml(info.role||'Physical Design Engineer')}</div>
+        <div class="contact-list">
+          <div class="contact-row"><div><div class="k">LinkedIn</div><div class="v">${info.linkedin?`<a href="${info.linkedin}" target="_blank" rel="noopener">${info.linkedin}</a>`:'Not added yet'}</div></div></div>
+          <div class="contact-row"><div><div class="k">Email</div><div class="v">${info.email?`<a href="mailto:${info.email}">${info.email}</a>`:'Not added yet'}</div></div></div>
+          <div class="contact-row"><div><div class="k">Phone</div><div class="v">${info.phone||'Not added yet'}</div></div></div>
+        </div>
+        <button class="btn ghost edit-contact-btn" id="editContactInfo">✎ Edit contact details</button>
       </div>
     </div>
-  </div>`;
+  </section>`;
+  mount(html);
+  hydrateContact(info);
 }
-
-function renderNotFound(){
-  app.innerHTML = `<div class="view"><div class="section-head"><h2>404</h2><p>That page doesn't exist. <a href="#/" style="color:var(--green)">Go home →</a></p></div></div>`;
-}
-
-function route(){
-  const hash = location.hash.replace(/^#\/?/,'').replace(/\/$/,'');
-  const parts = hash.split('/').filter(Boolean);
-  updateActiveNav(parts[0]);
-  window.scrollTo({top:0, behavior:'instant'});
-
-  if(parts.length===0){ renderHome(); return; }
-  if(parts[0]==='eda'){ renderEDA(); return; }
-  if(parts[0]==='contact'){ renderContact(); return; }
-  if(SECTION_META[parts[0]]){
-    if(parts.length===1){ renderStageGrid(parts[0]); return; }
-    if(parts.length===2){ renderStageDetail(parts[0], parts[1]); return; }
-  }
-  renderNotFound();
-}
-function updateActiveNav(key){
-  document.querySelectorAll('#navLinks a').forEach(a=>{
-    const href = a.getAttribute('href').replace(/^#\/?/,'');
-    a.classList.toggle('active', href === (key||''));
+function hydrateContact(info){
+  document.getElementById('editContactInfo').addEventListener('click', ()=>{
+    openContactEditor(info);
+  });
+  document.getElementById('editContactPhoto').addEventListener('click', ()=>{
+    openContactEditor(info, true);
   });
 }
-window.addEventListener('hashchange', route);
-window.addEventListener('DOMContentLoaded', route);
+function openContactEditor(info, focusPhoto){
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = 'Edit contact details';
+  document.getElementById('lblHeading').textContent = 'Name';
+  document.getElementById('modalHeading').value = info.name||'';
+  document.getElementById('modalHeading').placeholder = 'Your name';
+  const img = document.getElementById('modalImgPreview');
+  const dropLabel = document.getElementById('imageDropLabel');
+  if(info.photo){ img.src=info.photo; img.style.display='block'; dropLabel.style.display='none'; }
+  else { img.style.display='none'; dropLabel.style.display='block'; }
+  const textArea = document.getElementById('modalText');
+  textArea.style.display='none';
+  document.querySelector('label[for=""]');
+  // build extra fields dynamically
+  let extra = document.getElementById('contactExtraFields');
+  if(extra) extra.remove();
+  extra = document.createElement('div');
+  extra.id='contactExtraFields';
+  extra.innerHTML = `
+    <label>Role / Title</label>
+    <input type="text" id="cfRole" value="${(info.role||'').replace(/"/g,'&quot;')}" placeholder="Physical Design Engineer">
+    <label>LinkedIn URL</label>
+    <input type="url" id="cfLinkedin" value="${(info.linkedin||'').replace(/"/g,'&quot;')}" placeholder="https://linkedin.com/in/...">
+    <label>Email</label>
+    <input type="email" id="cfEmail" value="${(info.email||'').replace(/"/g,'&quot;')}" placeholder="you@email.com">
+    <label>Phone</label>
+    <input type="tel" id="cfPhone" value="${(info.phone||'').replace(/"/g,'&quot;')}" placeholder="+91 ...">
+  `;
+  textArea.insertAdjacentElement('afterend', extra);
+  document.getElementById('modalDelete').classList.add('hidden');
+  window.__pendingImage = info.photo || '';
+  overlay.classList.add('open');
 
-/* ============ CURSOR ============ */
-(function(){
-  const ring = document.getElementById('cursorRing');
-  const dot = document.getElementById('cursorDot');
-  if(!ring) return;
-  let rx=innerWidth/2, ry=innerHeight/2, mx=rx, my=ry;
-  window.addEventListener('mousemove', e=>{
-    mx=e.clientX; my=e.clientY;
-    dot.style.left=mx+'px'; dot.style.top=my+'px';
-    document.body.style.setProperty('--mx', mx+'px');
-    document.body.style.setProperty('--my', my+'px');
-    const hovered = e.target.closest('a, button, .stage-card, .nav-card, .content-card, .cross-card');
-    ring.classList.toggle('hover', !!hovered);
-  });
-  function loop(){
-    rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
-    ring.style.left = rx+'px'; ring.style.top = ry+'px';
-    requestAnimationFrame(loop);
+  const save = document.getElementById('modalSave');
+  const cancel = document.getElementById('modalCancel');
+  const cleanup = ()=>{
+    overlay.classList.remove('open');
+    save.onclick=null; cancel.onclick=null;
+    textArea.style.display='';
+    if(extra) extra.remove();
+  };
+  cancel.onclick = cleanup;
+  save.onclick = async ()=>{
+    const newInfo = {
+      name: document.getElementById('modalHeading').value.trim(),
+      role: document.getElementById('cfRole').value.trim(),
+      linkedin: document.getElementById('cfLinkedin').value.trim(),
+      email: document.getElementById('cfEmail').value.trim(),
+      phone: document.getElementById('cfPhone').value.trim(),
+      photo: window.__pendingImage||''
+    };
+    await saveJSON('contact:info', newInfo);
+    cleanup();
+    route();
+  };
+  if(focusPhoto) document.getElementById('imageDrop').click();
+}
+
+/* =========================================================
+   GENERIC EDITOR MODAL (concepts / challenges / prep)
+   ========================================================= */
+function openEditor({title, heading, text, image, headingLabel, showDelete, onSave, onDelete}){
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = title;
+  const headingRow = document.getElementById('modalHeading');
+  const lbl = document.getElementById('lblHeading');
+  if(heading===null){ headingRow.style.display='none'; lbl.style.display='none'; }
+  else { headingRow.style.display=''; lbl.style.display=''; headingRow.value=heading||''; lbl.textContent = headingLabel||'Heading'; }
+  document.getElementById('modalText').style.display='';
+  document.getElementById('modalText').value = text||'';
+  const img = document.getElementById('modalImgPreview');
+  const dropLabel = document.getElementById('imageDropLabel');
+  if(image){ img.src=image; img.style.display='block'; dropLabel.style.display='none'; }
+  else { img.src=''; img.style.display='none'; dropLabel.style.display='block'; }
+  window.__pendingImage = image||'';
+  const delBtn = document.getElementById('modalDelete');
+  if(showDelete){ delBtn.classList.remove('hidden'); } else { delBtn.classList.add('hidden'); }
+
+  const extra = document.getElementById('contactExtraFields');
+  if(extra) extra.remove();
+
+  overlay.classList.add('open');
+  const save = document.getElementById('modalSave');
+  const cancel = document.getElementById('modalCancel');
+  const cleanup = ()=>{ overlay.classList.remove('open'); save.onclick=null; cancel.onclick=null; delBtn.onclick=null; };
+  cancel.onclick = cleanup;
+  save.onclick = async ()=>{
+    await onSave({heading: headingRow.style.display==='none'?null:headingRow.value.trim(), text:document.getElementById('modalText').value, image:window.__pendingImage||''});
+    cleanup();
+  };
+  delBtn.onclick = async ()=>{
+    if(!confirm('Delete this entry? This cannot be undone.')) return;
+    await onDelete();
+    cleanup();
+  };
+}
+
+/* image upload wiring (shared by both editor flows) */
+document.getElementById('imageDrop').addEventListener('click', ()=>document.getElementById('modalFile').click());
+document.getElementById('modalFile').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const dataUrl = await resizeImage(file);
+  window.__pendingImage = dataUrl;
+  const img = document.getElementById('modalImgPreview');
+  img.src = dataUrl; img.style.display='block';
+  document.getElementById('imageDropLabel').style.display='none';
+});
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id==='modalOverlay'){ e.target.classList.remove('open'); }
+});
+
+/* =========================================================
+   EDA notes (simple per-card text editor)
+   ========================================================= */
+async function hydrateEda(){
+  const nodes = document.querySelectorAll('.eda-text');
+  for(const el of nodes){
+    const key = el.getAttribute('data-eda-key');
+    const data = await loadJSON(key, {text:''});
+    el.textContent = data.text || '';
+    el.classList.toggle('empty', !data.text);
+    if(!data.text) el.textContent = 'No notes added yet.';
   }
-  loop();
-})();
+  document.querySelectorAll('[data-eda-edit]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const idx = btn.getAttribute('data-eda-idx');
+      const key = `eda:${idx}`;
+      const data = await loadJSON(key, {text:''});
+      openEditor({
+        title:`Edit notes — ${btn.getAttribute('data-eda-name')}`,
+        heading:null, text:data.text||'', image:'',
+        onSave: async ({text})=>{ await saveJSON(key,{text}); route(); }
+      });
+    });
+  });
+}
+
+/* =========================================================
+   COMMON HYDRATION: card spotlight + entrance stagger delay
+   ========================================================= */
+function hydrateCommon(){
+  document.querySelectorAll('.opt-card, .stage-card, .article-card').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX-r.left)+'px');
+      card.style.setProperty('--my', (e.clientY-r.top)+'px');
+    });
+  });
+  document.querySelectorAll('.stagger').forEach(list=>{
+    Array.from(list.children).forEach((el,i)=>{ el.style.animationDelay = (i*0.05)+'s'; });
+  });
+  if(document.getElementById('edaGrid')) hydrateEda();
+}
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* =========================================================
+   CURSOR
+   ========================================================= */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=window.innerWidth/2, my=window.innerHeight/2, rx=mx, ry=my;
+window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+function raf(){
+  rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(raf);
+}
+raf();
+document.addEventListener('mouseover', e=>{
+  const t = e.target.closest('a, button, .opt-card, .stage-card, .article-card, input, textarea, .edit-fab');
+  if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA')) ring.classList.add('text-hover');
+  else if(t) ring.classList.add('hover');
+});
+document.addEventListener('mouseout', e=>{
+  const t = e.target.closest('a, button, .opt-card, .stage-card, .article-card, input, textarea, .edit-fab');
+  if(t){ ring.classList.remove('hover'); ring.classList.remove('text-hover'); }
+});
+
+/* =========================================================
+   HERO DIAGRAM PARALLAX (mousemove tilt across whole hero)
+   ========================================================= */
+document.addEventListener('mousemove', e=>{
+  const svg = document.getElementById('flowSvg');
+  if(!svg) return;
+  const r = svg.getBoundingClientRect();
+  if(e.clientY < r.top-200 || e.clientY > r.bottom+200) return;
+  const cx = r.left+r.width/2, cy = r.top+r.height/2;
+  const dx = (e.clientX-cx)/r.width, dy=(e.clientY-cy)/r.height;
+  svg.querySelectorAll('.flow-node').forEach(n=>{
+    const depth = parseInt(n.getAttribute('data-depth'))||1;
+    n.style.transform = n.style.transform.replace(/translate\([^)]*\)/,'') ;
+    const base = n.getAttribute('transform');
+  });
+  svg.style.transform = `perspective(900px) rotateY(${dx*4}deg) rotateX(${-dy*4}deg)`;
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+route();
 </script>
 </body>
 </html>
